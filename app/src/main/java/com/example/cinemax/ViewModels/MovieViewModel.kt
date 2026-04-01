@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.cinemax.data.MovieResponse
 import com.example.cinemax.data.SearchResponse
 import com.example.cinemax.models.WeatherApi
+import com.example.cinemax.screens.main.UiState
 import kotlinx.coroutines.launch
 
 class MovieViewModel : ViewModel() {
@@ -24,7 +25,8 @@ class MovieViewModel : ViewModel() {
         private set
     var movieByIdState by mutableStateOf<MovieResponse?>(null)
         private set
-
+    var searchMoviesState by mutableStateOf<UiState<SearchResponse>>(UiState.Loading)
+        private set
     private var isHomeDataFetched = false
 
     fun fetchMovieById(id: String) {
@@ -76,6 +78,27 @@ class MovieViewModel : ViewModel() {
                 isHomeDataFetched = true
 
             } catch (e: Exception) {
+                Log.e("MovieAPI", "Error fetching movies", e)
+            }
+        }
+    }
+
+
+    fun searchMovies(
+        title1: String,
+        page: Int = 1
+    ) {
+
+        viewModelScope.launch {
+            try {
+                searchMoviesState= UiState.Loading
+               var response =  WeatherApi.weatherService.searchMovies(
+                    search = title1,
+                    page = page
+                )
+                searchMoviesState = UiState.Success(response)
+            } catch (e: Exception) {
+                searchMoviesState = UiState.Error("Failed to load movies")
                 Log.e("MovieAPI", "Error fetching movies", e)
             }
         }

@@ -30,19 +30,19 @@ import com.example.cinemax.components.SmallCard
 import com.example.cinemax.ui.theme.Black
 import com.example.cinemax.ui.theme.GlassyGray
 val list1 = listOf(
-    "Action", "Adventure", "Thriller", "Crime", "Spy", "Martial Arts", "Superhero"
+    "Batman", "Warrior", "Hitman", "Sniper", "Assassin", "Heist", "Gladiator"
 )
 
 val list2 = listOf(
-    "Comedy", "Romantic", "Sitcom", "Parody", "Slapstick", "Family", "Mockumentary"
+    "Wedding", "Friends", "Holiday", "Bachelor", "Vacation", "Neighbors", "Prom"
 )
 
 val list3 = listOf(
-    "Horror", "Zombie", "Vampire", "Supernatural", "Gothic", "Psychological", "Slasher"
+    "Haunted", "Demon", "Witch", "Nightmare", "Curse", "Ghost", "Possession"
 )
 
 val list4 = listOf(
-    "Sci-Fi", "Fantasy", "Space", "Time Travel", "Dystopia", "Alien", "Supernatural"
+    "Galaxy", "Robot", "Alien", "Matrix", "Clone", "Planet", "Cyborg"
 )
 @Composable
 fun HomeScreen(navController: NavController) {
@@ -60,11 +60,15 @@ fun HomeScreen(navController: NavController) {
         )
     }
 
-    val movies = viewModel.movieState
-    val movies2 = viewModel.movieState2
-    val movies3 = viewModel.movieState3
+    val response1 = viewModel.movieState
+    val response2 = viewModel.movieState2
+    val response3 = viewModel.movieState3
     val carasolMoveis = viewModel.CarasolMovieState
 
+
+    var movies = response1?.Search ?: emptyList()
+    var movies2 = response2?.Search ?: emptyList()
+    var movies3 = response3?.Search ?: emptyList()
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -87,6 +91,7 @@ fun HomeScreen(navController: NavController) {
                     }
                 }
             } else {
+
                 CustomHorizontalCarausel(carasolMoveis)
             }
             HorizontalListTitle(
@@ -112,7 +117,7 @@ fun HomeScreen(navController: NavController) {
                 LazyRow(
                     modifier = Modifier.padding(start = 16.dp),
                 ) {
-                    items(movies.Search.size) { item ->
+                    items(movies.size) { item ->
                         Box(modifier = Modifier.padding(end = 16.dp)) {
                             SmallCard(
                                 movies,
@@ -146,7 +151,7 @@ fun HomeScreen(navController: NavController) {
                 LazyRow(
                     modifier = Modifier.padding(start = 16.dp),
                 ) {
-                    items(movies2.Search.size) { item ->
+                    items(movies2.size) { item ->
                         Box(modifier = Modifier.padding(end = 16.dp)) {
                             SmallCard(
                                 movies2,
@@ -179,7 +184,7 @@ fun HomeScreen(navController: NavController) {
                 LazyRow(
                     modifier = Modifier.padding(start = 16.dp),
                 ) {
-                    items(movies3.Search.size) { item ->
+                    items(movies3.size) { item ->
                         Box(modifier = Modifier.padding(end = 16.dp)) {
                             SmallCard(
                                 movies3,

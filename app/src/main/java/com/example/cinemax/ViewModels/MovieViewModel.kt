@@ -8,13 +8,16 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cinemax.data.MovieResponse
+import com.example.cinemax.data.SearchItem
 import com.example.cinemax.data.SearchResponse
 import com.example.cinemax.models.WeatherApi
 import com.example.cinemax.screens.main.UiState
 import kotlinx.coroutines.launch
 
 class MovieViewModel : ViewModel() {
-
+    private var currentpage = 1
+    private var searchString = ""
+    private var isLastPage = false
     var movieState by mutableStateOf<SearchResponse?>(null)
         private set
     var movieState2 by mutableStateOf<SearchResponse?>(null)
@@ -26,6 +29,8 @@ class MovieViewModel : ViewModel() {
     var movieByIdState by mutableStateOf<MovieResponse?>(null)
         private set
     var searchMoviesState by mutableStateOf<UiState<SearchResponse>>(UiState.Loading)
+        private set
+    var fetchSearchKeywordsState by mutableStateOf<SearchResponse?>(null)
         private set
     private var isHomeDataFetched = false
 
@@ -84,23 +89,63 @@ class MovieViewModel : ViewModel() {
     }
 
 
-    fun searchMovies(
-        title1: String,
-        page: Int = 1
-    ) {
+    fun searchMovies(title1: String) {
+        if (title1.isBlank()) return
 
         viewModelScope.launch {
+            if (title1 != searchString) {
+                searchString = title1
+                currentpage = 1
+                isLastPage = false
+            }
+
+            if (isLastPage) return@launch
+
             try {
-                searchMoviesState= UiState.Loading
-               var response =  WeatherApi.weatherService.searchMovies(
+                if (currentpage == 1) searchMoviesState = UiState.Loading
+
+                val response = WeatherApi.weatherService.searchMovies(
                     search = title1,
-                    page = page
+                    page = currentpage
                 )
-                searchMoviesState = UiState.Success(response)
+
+                val newMovies = response.Search ?: emptyList()
+
+                if (newMovies.isEmpty()) {
+                    isLastPage = true
+                    return@launch
+                }
+
+                val current = if (currentpage == 1) emptyList()
+                else (searchMoviesState as? UiState.Success)?.data?.Search ?: emptyList()
+
+                val updatedResponse = response.copy(Search = current + newMovies)
+                searchMoviesState = UiState.Success(updatedResponse)
+
+                currentpage++
+
             } catch (e: Exception) {
                 searchMoviesState = UiState.Error("Failed to load movies")
                 Log.e("MovieAPI", "Error fetching movies", e)
             }
         }
     }
+
+    fun loadNextPage() {
+        searchMovies(searchString)
+    }
+
+    fun fetchSearchKeywords(search: String) {
+        viewModelScope.launch {
+            try {
+                var res = WeatherApi.weatherService.searchMovies(
+                    search = search
+                )
+                fetchSearchKeywordsState = res
+            } catch (e: Exception) {
+                Log.e("MovieAPI", "Error fetching movies", e)
+            }
+        }
+    }
+
 }

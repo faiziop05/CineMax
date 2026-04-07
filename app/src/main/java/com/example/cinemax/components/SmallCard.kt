@@ -23,24 +23,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.rememberAsyncImagePainter
-import com.example.cinemax.data.SearchResponse
+import com.example.cinemax.data.SearchItem
 import com.example.cinemax.ui.theme.White
-import com.example.cinemax.ui.theme.Zinc700
-import com.example.cinemax.ui.theme.Zinc800
 import com.example.cinemax.ui.theme.Zinc900
 
 
 @Composable
-fun MovieItemImage(movie: SearchResponse,key: Int) {
-    Image(
-        painter = rememberAsyncImagePainter(movie.Search[key].Poster),
-        contentDescription = movie.Search[key].Title,
-        modifier = Modifier.size(120.dp, 180.dp)
-    )
-}
-
-@Composable
-fun SmallCard(item: SearchResponse, key: Int, onClick: (id:String) -> Unit = {}){
+fun SmallCard(item: List<SearchItem>, key: Int, onClick: (id:String) -> Unit = {}){
     Card(
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
@@ -52,10 +41,14 @@ fun SmallCard(item: SearchResponse, key: Int, onClick: (id:String) -> Unit = {})
                 Zinc900,
                 RoundedCornerShape(16.dp)
             ).clickable{
-                onClick(item.Search[key].imdbID)
+                onClick(item[key].imdbID)
             },
     ){
-        MovieItemImage(movie = item,key)
+        Image(
+            painter = rememberAsyncImagePainter(item[key]?.Poster),
+            contentDescription = item[key].Title,
+            modifier = Modifier.size(120.dp, 180.dp)
+        )
         Box(
             modifier = Modifier
                 .background(
@@ -79,7 +72,7 @@ fun SmallCard(item: SearchResponse, key: Int, onClick: (id:String) -> Unit = {})
             ) {
 
             Text(
-                text = item.Search[key].Title,
+                text = item[key].Title,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = White,

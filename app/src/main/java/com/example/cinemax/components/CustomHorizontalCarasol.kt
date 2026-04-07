@@ -38,12 +38,13 @@ import com.example.cinemax.ui.theme.White
 import com.example.cinemax.ui.theme.Zinc900
 
 @Composable
-fun CustomHorizontalCarausel(movies: SearchResponse){
+fun CustomHorizontalCarausel(items: SearchResponse){
     val pageState = rememberPagerState(
         initialPage = 0,
-        pageCount = { movies.Search.size }
+        pageCount = { items?.Search?.size ?: 0 }
     )
 
+    var movies = items?.Search ?: emptyList()
 
     HorizontalPager(
         state = pageState
@@ -67,8 +68,8 @@ fun CustomHorizontalCarausel(movies: SearchResponse){
 
                 ) {
                 Image(
-                    painter = rememberAsyncImagePainter(movies.Search[page].Poster),
-                    contentDescription = movies.Search[page].Title,
+                    painter = rememberAsyncImagePainter(movies[page].Poster),
+                    contentDescription = movies[page].Title,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -110,7 +111,7 @@ fun CustomHorizontalCarausel(movies: SearchResponse){
                         Spacer(Modifier.width(3.dp))
 
                         Text(
-                            text = movies.Search[page].Year,
+                            text = movies[page].Year,
                             color = White,
                             fontSize = 8.sp,
                             fontWeight = FontWeight.Medium
@@ -118,7 +119,7 @@ fun CustomHorizontalCarausel(movies: SearchResponse){
                     }
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        text = movies.Search[page].Title,
+                        text = movies[page].Title,
                         fontSize = 20.sp,
                         color = White,
                         fontWeight = FontWeight.Bold
